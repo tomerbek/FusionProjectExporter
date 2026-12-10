@@ -11,6 +11,8 @@ Export Autodesk Fusion cloud designs and other project files to a local folder. 
 
 The standalone script can also be added from **Scripts and Add-Ins → Scripts** by selecting `FusionProjectExporter/FusionProjectExporter.py`.
 
+Alternatively, copy `FusionProjectExporterToolbar` into Fusion's `API/AddIns` folder and `FusionProjectExporter` into its `API/Scripts` folder; the add-in finds the script in either layout.
+
 ## Use
 
 Click **Export Project**, choose a scope and design format, then choose a local destination. The scopes are:
@@ -21,6 +23,8 @@ Click **Export Project**, choose a scope and design format, then choose a local 
 - **All projects in active hub:** Export each project in the active hub to a separate local project folder.
 
 The design formats are Fusion archive (`.f3d` or `.f3z`), 3MF, IGES, OBJ, SAT, SMT, STEP, STL, and USD. Fusion archive is the default and preserves the editable design history. Other file types download in their original format. Folder structure is preserved, and existing local files are never overwritten; new exports receive a numbered filename.
+
+A file, folder, or project that cannot be read or exported does not stop the run. It is listed under **Failed** in the final report and the export continues with the remaining files.
 
 On repeat runs to the same destination, unchanged saved cloud versions are skipped using `.fusion-export-manifest.json` in the export folder. The progress dialog's **STOP EXPORT** button stops between files and while traversing folders. A single Fusion open, export, or download call may need to finish first. Files completed before stopping remain on disk.
 
