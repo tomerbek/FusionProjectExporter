@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed downloaded files being saved with a doubled, cut-off extension such as `part.step.ste`. Fusion can report a file's extension truncated to three characters; a name that already ends in the full extension is now kept as it is.
+- A design whose name already ends in the chosen export extension is no longer saved as `name.step.step`.
 - Fixed the export stopping with a traceback when an unsaved document (such as Fusion's startup "Untitled" design) was open.
 - A file, folder, or project that Fusion cannot read, open, or export is now reported under **Failed** and the export continues with the rest, instead of ending the whole run.
 - The manifest is now saved even when the export ends with an error, and is written atomically, so completed files are skipped on the next run.

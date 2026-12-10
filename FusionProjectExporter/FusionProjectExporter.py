@@ -127,6 +127,32 @@ def unique_stem(directory, name, suffix, export_format=None):
     return candidate
 
 
+# Extensions that name the same file type. Used to tell whether a cloud file's
+# name already carries the extension Fusion reports for it.
+_SAME_TYPE = (
+    {'step', 'stp'}, {'iges', 'igs'}, {'jpeg', 'jpg'}, {'tiff', 'tif'}, {'html', 'htm'},
+)
+
+
+def download_filename(name, extension):
+    """Return the local filename for a cloud file downloaded in its own format."""
+    filename = safe_name(name)
+    extension = (extension or '').lower().lstrip('.')
+    if not extension:
+        return filename
+    current = os.path.splitext(filename)[1].lower().lstrip('.')
+    if current == extension:
+        return filename
+    # DataFile.fileExtension can be cut to three characters: a file named
+    # "part.step" reports "ste". Appending that gave "part.step.ste", so a name
+    # that already ends in the longer form of the extension is left alone.
+    if current and len(extension) >= 3 and current.startswith(extension):
+        return filename
+    if any(current in group and extension in group for group in _SAME_TYPE):
+        return filename
+    return filename + '.' + extension
+
+
 def written_path(path, export_format):
     """Return the file Fusion actually wrote for ``path``, or None."""
     if os.path.isfile(path):
@@ -266,9 +292,7 @@ def export_file(app, data_file, parts, root, export_format, suffix, manifest, re
         return
 
     if extension not in ('f3d', 'f3z'):
-        filename = safe_name(name)
-        if extension and not filename.lower().endswith('.' + extension):
-            filename += '.' + extension
+        filename = download_filename(name, extension)
         stem, ext = os.path.splitext(filename)
         path = os.path.join(target_dir, filename)
         index = 2
@@ -297,7 +321,10 @@ def export_file(app, data_file, parts, root, export_format, suffix, manifest, re
             return
         design = fusion_document.design
         manager = design.exportManager
-        archive_name = os.path.splitext(name)[0] if name.lower().endswith(('.f3d', '.f3z')) else name
+        # Drop an extension the design name already carries, so a design called
+        # "part.step" exported as STEP becomes "part.step", not "part.step.step".
+        own_suffixes = ('.f3d', '.f3z', suffix) + ALTERNATE_SUFFIXES.get(export_format, ())
+        archive_name = os.path.splitext(name)[0] if name.lower().endswith(own_suffixes) else name
         path = os.path.join(
             target_dir, unique_stem(target_dir, archive_name, suffix, export_format) + suffix)
         if export_format == 'archive':
